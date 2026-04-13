@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klimakampen – Naturfagspill</title>
+  <style>
+    :root {
+      --bg1: #071726;
+      --bg2: #10314b;
+      --card: rgba(255,255,255,0.1);
+      --card-strong: rgba(255,255,255,0.16);
+      --text: #eef7ff;
+      --muted: #c6d7e6;
+      --good: #34d399;
+      --bad: #f87171;
+      --accent: #60a5fa;
+      --accent2: #fbbf24;
+      --shadow: 0 18px 40px rgba(0,0,0,0.28);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(96,165,250,0.2), transparent 30%),
+        radial-gradient(circle at 20% 20%, rgba(251,191,36,0.18), transparent 24%),
+        linear-gradient(180deg, var(--bg2), var(--bg1));
+      overflow-x: hidden;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0.16;
+      animation: floatUp linear infinite;
+      filter: blur(1px);
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(20px); }
+      to { transform: translateY(-120vh); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: start;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 70ch;
+      line-height: 1.5;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .game {
+      margin-top: 20px;
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--good));
+      transition: width 0.35s ease;
+    }
+
+    .question-card {
+      background: var(--card-strong);
+      border-radius: var(--radius);
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: grid;
+      gap: 16px;
+    }
+
+    .category {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.16);
+      color: #d7e9ff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .question {
+      font-size: clamp(1.15rem, 2.5vw, 1.6rem);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .answer-btn,
+    .primary-btn,
+    .secondary-btn {
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .answer-btn {
+      text-align: left;
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .answer-btn:hover:not(:disabled),
+    .primary-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .answer-btn.correct {
+      background: rgba(52,211,153,0.18);
+      border-color: rgba(52,211,153,0.5);
+    }
+
+    .answer-btn.wrong {
+      background: rgba(248,113,113,0.18);
+      border-color: rgba(248,113,113,0.45);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+      opacity: 0.95;
+    }
+
+    .feedback {
+      min-height: 64px;
+      display: grid;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      line-height: 1.5;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .feedback.good { border-color: rgba(52,211,153,0.45); color: #e8fff7; }
+    .feedback.bad { border-color: rgba(248,113,113,0.45); color: #fff0f0; }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      color: white;
+      font-weight: 700;
+    }
+
+    .secondary-btn {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .intro,
+    .result {
+      display: grid;
+      gap: 16px;
+      padding: 20px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .intro h2,
+    .result h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .intro p,
+    .result p,
+    .result li {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .tips {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .result-box {
+      padding: 16px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .stats,
+      .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .container { padding: 14px; }
+      .hero, .game { padding: 18px; }
+      .stats,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+
+  <main class="container">
+    <section class="hero panel">
+      <div class="hero-top">
+        <div>
+          <h1>🌍 Klimakampen</h1>
+          <p class="subtitle">
+            Et naturfagspill om drivhuseffekt, karbonkretsløp og klimaendringer. Svar riktig,
+            bygg poengrekke og redd kunnskapen før tiden går ut.
+          </p>
+        </div>
+        <div class="badge-row">
+          <span class="badge">Naturfag 8.–10. trinn</span>
+          <span class="badge">Én HTML-fil</span>
+          <span class="badge">Fungerer uten internett</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Poeng</div>
+          <div class="stat-value" id="scoreValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Liv</div>
+          <div class="stat-value" id="livesValue">3</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Rekke</div>
+          <div class="stat-value" id="streakValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Beste</div>
+          <div class="stat-value" id="bestValue">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="game panel">
+      <div id="introScreen" class="intro">
+        <h2>Slik spiller du</h2>
+        <p>
+          Du får 12 spørsmål. Hvert riktig svar gir poeng. Riktige svar på rad gir bonus.
+          Feil svar koster ett liv. Mister du alle livene, er spillet over.
+        </p>
+        <ul class="tips">
+          <li>Trykk på svaret du mener er riktig.</li>
+          <li>Les forklaringen etter hvert spørsmål.</li>
+          <li>Prøv å slå din egen rekord.</li>
+        </ul>
+        <div class="controls">
+          <button class="primary-btn" id="startBtn">Start spill</button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="hidden">
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="questionCount">Spørsmål 1 av 12</span>
+            <span id="timerLabel">Tid: 20</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="category" id="categoryTag">Kategori</div>
+          <h2 class="question" id="questionText">Spørsmålstekst</h2>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedbackBox">Velg et svar for å starte.</div>
+          <div class="controls">
+            <button class="primary-btn hidden" id="nextBtn">Neste spørsmål</button>
+            <button class="secondary-btn" id="restartBtn">Start på nytt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="result hidden">
+        <h2 id="resultTitle">Resultat</h2>
+        <p id="resultMessage"></p>
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="stat-label">Sluttpoeng</div>
+            <div class="stat-value" id="finalScore">0</div>
+          </div>
+          <div class="result-box">
+            <div class="stat-label">Riktige svar</div>
+            <div class="stat-value" id="correctCount">0</div>
+          </div>
+          <div class="result-box">
+            <div class="stat-label">Beste rekord</div>
+            <div class="stat-value" id="bestResult">0</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="primary-btn" id="playAgainBtn">Spill igjen</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Tips til lærer: Du kan endre spørsmålene nederst i filen og bruke spillet som repetisjon eller exit ticket.
+    </p>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        category: "Drivhuseffekt",
+        question: "Hva er drivhuseffekten?",
+        answers: [
+          "At drivhusgasser holder tilbake noe av varmestrålingen fra jorda",
+          "At sola ikke sender energi til jorda om vinteren",
+          "At all varme i atmosfæren kommer fra vulkaner",
+          "At havet stopper all oppvarming"
+        ],
+        correct: 0,
+        explanation: "Riktig. Drivhusgasser slipper inn solstråling, men holder tilbake en del av varmestrålingen som sendes ut fra jorda."
+      },
+      {
+        category: "Energibalanse",
+        question: "Når er jorda i energibalanse?",
+        answers: [
+          "Når jorda sender ut like mye energi som den mottar fra sola",
+          "Når det er like varmt på hele kloden",
+          "Når alle drivhusgasser er borte",
+          "Når havet er kaldere enn lufta"
+        ],
+        correct: 0,
+        explanation: "Riktig. Energibalanse betyr at innkommende og utgående energi er like store."
+      },
+      {
+        category: "Karbonkretsløpet",
+        question: "Hvilken prosess tar planter opp karbondioksid gjennom?",
+        answers: [
+          "Fordøyelse",
+          "Fotosyntese",
+          "Gjæring",
+          "Nedbryting"
+        ],
+        correct: 1,
+        explanation: "Riktig. I fotosyntesen bruker planter karbondioksid, vann og lysenergi til å lage druesukker og oksygen."
+      },
+      {
+        category: "Klimaendringer",
+        question: "Hva er den viktigste årsaken til dagens raske globale oppvarming?",
+        answers: [
+          "At månen endrer bane",
+          "At jorda plutselig får mer oksygen",
+          "Menneskeskapte utslipp av drivhusgasser",
+          "At alle vulkaner er mer aktive enn før"
+        ],
+        correct: 2,
+        explanation: "Riktig. Den viktigste årsaken er økt drivhuseffekt fra menneskeskapte utslipp, særlig fra forbrenning av fossile brensler."
+      },
+      {
+        category: "Refleksjon av sollys",
+        question: "Hvorfor kan mindre snø og is føre til mer oppvarming?",
+        answers: [
+          "Fordi mørkere overflater tar opp mer solenergi",
+          "Fordi is lager karbondioksid",
+          "Fordi snø stopper vinden",
+          "Fordi havet mister alt salt"
+        ],
+        correct: 0,
+        explanation: "Riktig. Lyse overflater reflekterer mer sollys. Når is og snø forsvinner, blir mer energi absorbert av mørkere hav og land."
+      },
+      {
+        category: "Drivhusgasser",
+        question: "Hvilken av disse er en viktig drivhusgass?",
+        answers: [
+          "Nitrogen",
+          "Oksygen",
+          "Karbondioksid",
+          "Helium"
+        ],
+        correct: 2,
+        explanation: "Riktig. Karbondioksid er en sentral drivhusgass. Nitrogen og oksygen utgjør mesteparten av atmosfæren, men driver ikke drivhuseffekten på samme måte."
+      },
+      {
+        category: "Hav og klima",
+        question: "Hva skjer med havet når det tar opp mer karbondioksid?",
+        answers: [
+          "Det blir surere",
+          "Det blir til ferskvann",
+          "Det mister all bevegelse",
+          "Det slutter å ta opp varme"
+        ],
+        correct: 0,
+        explanation: "Riktig. Når havet tar opp mer karbondioksid, blir havet surere. Det kan påvirke organismer som lever der."
+      },
+      {
+        category: "Karbonlagre",
+        question: "Hva menes med det langsomme karbonkretsløpet?",
+        answers: [
+          "At karbon bare finnes i levende organismer",
+          "At karbon sirkulerer raskt mellom planter og dyr",
+          "At karbon kan være lagret i jordskorpa i millioner av år",
+          "At karbon ikke kan flytte seg mellom hav og luft"
+        ],
+        correct: 2,
+        explanation: "Riktig. I det langsomme karbonkretsløpet kan karbon være bundet i kull, olje, gass og bergarter over svært lang tid."
+      },
+      {
+        category: "Fossile energikilder",
+        question: "Hva skjer når vi brenner olje, kull og gass?",
+        answers: [
+          "Vi flytter karbon fra langsomme lagre til atmosfæren",
+          "Vi fjerner drivhuseffekten",
+          "Vi lager mer oksygen enn før",
+          "Vi gjør havet mindre påvirket"
+        ],
+        correct: 0,
+        explanation: "Riktig. Forbrenning av fossile brensler frigjør karbon som har vært lagret lenge, og øker mengden karbondioksid i atmosfæren."
+      },
+      {
+        category: "Naturlige faktorer",
+        question: "Hvordan kan store vulkanutbrudd påvirke klimaet på kort sikt?",
+        answers: [
+          "De kan kjøle ned jorda fordi støv og aske reflekterer sollys",
+          "De fjerner alt vann fra atmosfæren",
+          "De gjør at jorda stopper å rotere",
+          "De gjør at drivhuseffekten forsvinner helt"
+        ],
+        correct: 0,
+        explanation: "Riktig. Store vulkanutbrudd kan sende ut partikler som reflekterer sollys og dermed kjøler klimaet en periode."
+      },
+      {
+        category: "Konsekvenser",
+        question: "Hvilken konsekvens er knyttet til klimaendringer?",
+        answers: [
+          "Mer ekstremvær og stigende havnivå",
+          "At årstidene forsvinner helt i hele verden",
+          "At alle dyr utvikler gjeller",
+          "At jordas tyngdekraft blir svakere"
+        ],
+        correct: 0,
+        explanation: "Riktig. Klimaendringer kan føre til mer ekstremvær, smelting av is og stigende havnivå."
+      },
+      {
+        category: "Naturfaglig forståelse",
+        question: "Hvorfor er drivhuseffekten også viktig for livet på jorda?",
+        answers: [
+          "Fordi uten den ville gjennomsnittstemperaturen vært mye lavere",
+          "Fordi den gjør at jorda aldri mister energi",
+          "Fordi bare planter trenger varme",
+          "Fordi den stopper alt vær"
+        ],
+        correct: 0,
+        explanation: "Riktig. Den naturlige drivhuseffekten gjør at jorda er varm nok til at liv kan eksistere."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      score: 0,
+      lives: 3,
+      streak: 0,
+      correctAnswers: 0,
+      answered: false,
+      timer: 20,
+      timerId: null,
+      best: Number(localStorage.getItem('klimakampen-best')) || 0,
+      order: []
+    };
+
+    const introScreen = document.getElementById('introScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    const scoreValue = document.getElementById('scoreValue');
+    const livesValue = document.getElementById('livesValue');
+    const streakValue = document.getElementById('streakValue');
+    const bestValue = document.getElementById('bestValue');
+    const bestResult = document.getElementById('bestResult');
+
+    const questionCount = document.getElementById('questionCount');
+    const timerLabel = document.getElementById('timerLabel');
+    const progressFill = document.getElementById('progressFill');
+    const categoryTag = document.getElementById('categoryTag');
+    const questionText = document.getElementById('questionText');
+    const answersEl = document.getElementById('answers');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const resultTitle = document.getElementById('resultTitle');
+    const resultMessage = document.getElementById('resultMessage');
+    const finalScore = document.getElementById('finalScore');
+    const correctCount = document.getElementById('correctCount');
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+    nextBtn.addEventListener('click', nextQuestion);
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startGame() {
+      state.currentIndex = 0;
+      state.score = 0;
+      state.lives = 3;
+      state.streak = 0;
+      state.correctAnswers = 0;
+      state.answered = false;
+      state.order = shuffle(questions).slice(0, 12);
+
+      introScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      updateStats();
+      renderQuestion();
+    }
+
+    function updateStats() {
+      scoreValue.textContent = state.score;
+      livesValue.textContent = state.lives;
+      streakValue.textContent = state.streak;
+      bestValue.textContent = state.best;
+      bestResult.textContent = state.best;
+    }
+
+    function renderQuestion() {
+      clearInterval(state.timerId);
+      state.answered = false;
+      state.timer = 20;
+      nextBtn.classList.add('hidden');
+      feedbackBox.className = 'feedback';
+      feedbackBox.textContent = 'Velg det svaret du mener er riktig.';
+
+      const total = state.order.length;
+      const q = state.order[state.currentIndex];
+      const progress = (state.currentIndex / total) * 100;
+
+      questionCount.textContent = `Spørsmål ${state.currentIndex + 1} av ${total}`;
+      timerLabel.textContent = `Tid: ${state.timer}`;
+      progressFill.style.width = `${progress}%`;
+      categoryTag.textContent = q.category;
+      questionText.textContent = q.question;
+      answersEl.innerHTML = '';
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = answer;
+        btn.addEventListener('click', () => handleAnswer(index, btn));
+        answersEl.appendChild(btn);
+      });
+
+      state.timerId = setInterval(() => {
+        state.timer--;
+        timerLabel.textContent = `Tid: ${state.timer}`;
+        if (state.timer <= 0) {
+          clearInterval(state.timerId);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedIndex, clickedButton) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerId);
+
+      const q = state.order[state.currentIndex];
+      const buttons = [...document.querySelectorAll('.answer-btn')];
+
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.correct) btn.classList.add('correct');
+      });
+
+      if (selectedIndex === q.correct) {
+        clickedButton.classList.add('correct');
+        state.streak++;
+        state.correctAnswers++;
+        const gained = 100 + Math.max(0, (state.streak - 1) * 20) + state.timer * 2;
+        state.score += gained;
+        feedbackBox.className = 'feedback good';
+        feedbackBox.textContent = `${q.explanation} Du fikk ${gained} poeng.`;
+      } else {
+        clickedButton.classList.add('wrong');
+        state.lives--;
+        state.streak = 0;
+        feedbackBox.className = 'feedback bad';
+        feedbackBox.textContent = `Ikke helt. ${q.explanation}`;
+      }
+
+      updateStats();
+      finishOrContinue();
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.order[state.currentIndex];
+      const buttons = [...document.querySelectorAll('.answer-btn')];
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.correct) btn.classList.add('correct');
+      });
+
+      state.lives--;
+      state.streak = 0;
+      feedbackBox.className = 'feedback bad';
+      feedbackBox.textContent = `Tiden er ute. ${q.explanation}`;
+      updateStats();
+      finishOrContinue();
+    }
+
+    function finishOrContinue() {
+      const isLastQuestion = state.currentIndex >= state.order.length - 1;
+      const noLivesLeft = state.lives <= 0;
+
+      if (isLastQuestion || noLivesLeft) {
+        nextBtn.textContent = 'Se resultat';
+      } else {
+        nextBtn.textContent = 'Neste spørsmål';
+      }
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      const isLastQuestion = state.currentIndex >= state.order.length - 1;
+      const noLivesLeft = state.lives <= 0;
+
+      if (isLastQuestion || noLivesLeft) {
+        endGame();
+        return;
+      }
+
+      state.currentIndex++;
+      renderQuestion();
+    }
+
+    function endGame() {
+      clearInterval(state.timerId);
+
+      if (state.score > state.best) {
+        state.best = state.score;
+        localStorage.setItem('klimakampen-best', String(state.best));
+      }
+
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      finalScore.textContent = state.score;
+      correctCount.textContent = `${state.correctAnswers}/${state.order.length}`;
+      bestResult.textContent = state.best;
+      bestValue.textContent = state.best;
+
+      const accuracy = Math.round((state.correctAnswers / state.order.length) * 100);
+
+      if (state.lives <= 0) {
+        resultTitle.textContent = 'Du møtte en klimakrise!';
+        resultMessage.textContent = `Du fikk ${state.score} poeng og svarte riktig på ${accuracy}% av spørsmålene. Prøv igjen og bygg en lengre poengrekke.`;
+      } else if (accuracy >= 85) {
+        resultTitle.textContent = 'Imponerende naturfagsmester!';
+        resultMessage.textContent = `Sterkt jobbet. Du har svært god kontroll på klima, drivhuseffekt og karbonkretsløp.`;
+      } else if (accuracy >= 60) {
+        resultTitle.textContent = 'Bra jobbet!';
+        resultMessage.textContent = `Du er godt i gang. Litt repetisjon, så er du klar for toppscore.`;
+      } else {
+        resultTitle.textContent = 'God start!';
+        resultMessage.textContent = `Du har fått trening i sentrale naturfagbegreper. Spill en runde til og forsøk å slå rekorden din.`;
+      }
+
+      updateStats();
+    }
+
+    function createSky() {
+      const sky = document.getElementById('sky');
+      for (let i = 0; i < 18; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        const size = Math.random() * 90 + 30;
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${Math.random() * 100}%`;
+        bubble.style.bottom = `${-120 - Math.random() * 200}px`;
+        bubble.style.animationDuration = `${18 + Math.random() * 20}s`;
+        bubble.style.animationDelay = `${-Math.random() * 30}s`;
+        bubble.style.background = Math.random() > 0.5
+          ? 'rgba(96,165,250,0.22)'
+          : 'rgba(255,255,255,0.12)';
+        sky.appendChild(bubble);
+      }
+    }
+
+    createSky();
+    updateStats();
+  </script>
+</body>
+</html>
